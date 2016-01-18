@@ -1,6 +1,6 @@
 # Best Practices
 
-After using this in production for a few months at Onfido, we've agreed a few conventions for building commands that work well with our code.
+After using this in production for a few months at Onfido, we've agreed a few conventions for building Tzu and [Tradesman](https://github.com/onfido/tradesman) commands that work well with our code.
 
 ## Request Objects
 
@@ -85,6 +85,8 @@ They are overkill & obscure normal sequential behaviour when used in nested comm
 
 ```ruby
 class DoSomething
+  include Tzu
+
   def run(params)
     ChildCommand.run(params) do
       success do |result|
@@ -102,6 +104,8 @@ end
 
 # much better
 class DoSomething
+  include Tzu
+
   def run(params)
     ChildCommand.run(params)
     AnotherCommand.run(params)
@@ -111,6 +115,50 @@ end
 
 ### Don't: use validation for exception-control flow
 
-Uncaught exceptions bubble up to common handlers in Rails or Sinatra.
+Uncaught exceptions bubble up to common handlers in Rails or Sinatra.  Catching these as `invalid` means (a) they don't show up in our logic and (b) isn't semantically correct, as a validation error is a "soft" failure.
 
-As it turns out, we don't use explicit calls to `fail` very often, except for validation.
+```ruby
+# please don't do this
+class DoStuff
+  include Tzu
+
+  def run
+    do_all_the_things
+  rescue => e
+    invalid!(e)
+  end
+end
+```
+
+As it turns out, we don't use explicit calls to `fail` very often, _except_ for validation.  [Need more monads](http://fsharpforfunandprofit.com/rop/), probably.
+
+## Nesting
+
+### Do: fail fast for nested commands
+
+If you're not going to specifically handle a failed state, then it's usually better to fail fast for a nested command, rather than explicitly checking for error:
+
+```ruby
+# blergh
+class DoSomething
+  include Tzu
+
+  def run(params)
+    if ChildCommand.run(params).success?
+      AnotherCommand.run(params)
+    end
+  end
+end
+
+# huzzah
+class DoSomething
+  include Tzu
+
+  def run(params)
+    ChildCommand.run!(params)
+    AnotherCommand.run!(params)
+  end
+end
+```
+
+
