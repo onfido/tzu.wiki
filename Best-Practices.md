@@ -13,7 +13,7 @@ class DoSomething
    include Tzu
 
    def run(params)
-      puts "#{params[:id]}#{params[:attributes]"
+      puts "#{params[:id]}#{params[:attributes]}"
    end
 end
 
