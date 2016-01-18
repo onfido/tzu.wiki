@@ -1,6 +1,6 @@
 # Best Practices
 
-After using this in production for a few months at Onfido, we've developed a few conventions for building Tzu and [Tradesman](https://github.com/onfido/tradesman) commands that work well with our code.
+After using this in production for a few months at Onfido, we've built up a few conventions for building Tzu and [Tradesman](https://github.com/onfido/tradesman) commands that work well with our code.
 
 ## Request Objects
 
