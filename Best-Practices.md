@@ -58,7 +58,7 @@ end
 
 ### Do: consider using polymorphic input
 
-Sometimes we've encountered scenarios where a command object does need more polymorphic input.  In this case, we recommend checking expectations against a consistent interface e.g. `input respond to .attributes`, rather than using a static request object.
+Sometimes we've encountered scenarios where a command object does need more polymorphic input.  In this case, we recommend checking expectations against a consistent interface e.g. `input.respond_to?(:attributes)`, rather than using a static request object.
 
 ## Result Handling
 
